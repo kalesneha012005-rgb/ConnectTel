@@ -1,6 +1,8 @@
-import numpy as np
-from sklearn.preprocessing import StandardScaler
 from app.models import Customer
+
+def _clip_value(value: float, min_value: float = 0.0, max_value: float = 1.0) -> float:
+    return max(min(value, max_value), min_value)
+
 
 def predict_churn(customer: Customer) -> dict:
     """
@@ -38,7 +40,7 @@ def predict_churn(customer: Customer) -> dict:
         base_score += 0.10
     
     # Clamp score between 0 and 1
-    churn_probability = np.clip(base_score, 0, 1)
+    churn_probability = _clip_value(base_score, 0.0, 1.0)
     
     # Classification
     prediction_class = "Churn" if churn_probability >= 0.5 else "No Churn"

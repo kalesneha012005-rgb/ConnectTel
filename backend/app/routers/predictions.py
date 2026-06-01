@@ -1,8 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File
 from sqlalchemy.orm import Session
 from typing import List
-import pandas as pd
-import numpy as np
+import csv
 from io import StringIO
 from app.database import get_db
 from app.models import User, Customer, Prediction
@@ -75,16 +74,15 @@ async def predict_batch(batch_request: PredictionBatchRequest, db: Session = Dep
 async def upload_predictions(file: UploadFile = File(...), db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     try:
         contents = await file.read()
-        df = pd.read_csv(StringIO(contents.decode('utf-8')))
+        text = contents.decode('utf-8')
+        reader = csv.DictReader(StringIO(text))
         
-        # Validate CSV structure
         required_columns = ['customer_id', 'tenure_months', 'monthly_charges']
-        if not all(col in df.columns for col in required_columns):
+        if reader.fieldnames is None or not all(col in reader.fieldnames for col in required_columns):
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid CSV structure")
         
         predictions = []
-        for _, row in df.iterrows():
-            # Find or create customer
+        for row in reader:
             customer = db.query(Customer).filter(Customer.customer_id == row['customer_id']).first()
             if not customer:
                 continue

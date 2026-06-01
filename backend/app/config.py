@@ -4,7 +4,7 @@ import os
 
 class Settings(BaseSettings):
     # Database
-    DATABASE_URL: str = "postgresql://user:password@localhost:5432/connecttel"
+    DATABASE_URL: str = "sqlite:///./connecttel.db"
     
     # JWT
     SECRET_KEY: str = "your-secret-key-change-this-in-production"
